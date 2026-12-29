@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="J Habits">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e9edf1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11181f" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png">
+<title>J Habits</title>
+<style>
+:root{--bg:#e9edf1;--card:#fff;--ink:#15212c;--muted:#5d6b78;--line:#dbe1e7;--accent:#f0b400;--accent-ink:#1c1600;--good:#0b7a4b;--err:#bf3420;--steel:#c3ccd5;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#11181f;--card:#1b252f;--ink:#edf2f6;--muted:#9aa8b5;--line:#2b3742;--accent:#f5be1b;--accent-ink:#1c1600;--good:#4fcb93;--err:#ff8571;--steel:#43515e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{padding-bottom:84px;-webkit-user-select:none;user-select:none}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;text-align:left}
+.hidden{display:none!important}
+.screen{max-width:520px;margin:0 auto;padding:14px 16px 20px}
+h1{font-size:26px;margin:4px 0 14px;letter-spacing:-.02em}
+h2{font-size:15px;margin:22px 4px 8px;font-weight:650}
+.top{display:flex;justify-content:space-between;align-items:baseline;color:var(--muted);font-size:13px;padding:0 4px}
+.top b{color:var(--ink);font-size:16px}
+.hero{padding:16px 4px 6px}
+.bal{font-size:64px;font-weight:750;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.bal small{font-size:32px;font-weight:650;letter-spacing:-.02em}
+.sub{color:var(--muted);margin-top:8px;font-size:15px}
+.coils{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
+.coil{text-align:center;font-size:12px;color:var(--muted)}
+.coil svg{display:block;width:100%;height:92px}
+.coil.now{color:var(--ink);font-weight:650}
+.card{background:var(--card);border-radius:16px;overflow:hidden}
+.note{padding:14px 16px;margin-top:12px}
+.note p{margin:0 0 10px}.note p:last-child{margin:0}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t small{display:block;color:var(--muted);font-size:13px;line-height:1.3}
+.box{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--steel);display:grid;place-items:center;color:transparent;font-weight:800}
+.on .box{background:var(--good);border-color:var(--good);color:var(--card)}
+.bad.on .box{background:var(--err);border-color:var(--err)}
+.amt{font-variant-numeric:tabular-nums;font-weight:650;white-space:nowrap}
+.amt.up::after{content:"";display:inline-block;margin-left:5px;border:4px solid transparent;border-bottom:7px solid var(--accent);transform:translateY(-3px)}
+.on .amt,.pos{color:var(--good)}.bad .amt,.neg{color:var(--err)}
+.off{opacity:.55}
+.btn{display:block;width:100%;min-height:52px;padding:12px 16px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-align:center;margin-top:10px}
+.btn.alt{background:var(--line);color:var(--ink)}.btn.danger{background:var(--err);color:var(--card)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--line);border-radius:12px;padding:3px;margin-top:14px}
+.seg button{min-height:40px;text-align:center;border-radius:10px;font-weight:600;color:var(--muted)}
+.seg .sel{background:var(--card);color:var(--ink)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:12px;background:var(--line);text-align:center;font-size:22px;font-weight:600}
+.step span{min-width:22px;text-align:center;font-weight:700}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
+nav button{min-height:52px;text-align:center;color:var(--muted);font-weight:600;font-size:14px;border-radius:12px}
+nav .sel{color:var(--ink);box-shadow:inset 0 3px 0 -0px var(--accent);border-radius:0}
+#shade{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;z-index:5}
+#sheet{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+#sheet h3{margin:0 0 8px;font-size:21px;letter-spacing:-.01em}
+#sheet p{margin:0 0 12px;color:var(--muted)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+input,textarea{width:100%;min-height:50px;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;font-size:18px;-webkit-user-select:text;user-select:text}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yn button{min-height:48px;border-radius:12px;background:var(--line);text-align:center;font-weight:650}
+.yn .y{background:var(--good);color:var(--card)}.yn .n{background:var(--err);color:var(--card)}
+.err{color:var(--err);font-weight:600;margin-top:10px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:15px}
+details{border-top:1px solid var(--line);padding:0 14px}details:first-child{border-top:0}
+summary{display:flex;align-items:center;gap:10px;min-height:56px;list-style:none}summary::-webkit-details-marker{display:none}
+summary .t{flex:1}summary small{display:block;color:var(--muted);font-size:13px}
+details>div{padding:0 0 12px}
+.foot{color:var(--muted);font-size:13px;padding:14px 4px}
+</style>
+</head>
+<body>
+<section class="screen" id="home"></section>
+<section class="screen hidden" id="due"></section>
+<section class="screen hidden" id="history"></section>
+<section class="screen hidden" id="settings"></section>
+<nav id="nav"><button data-go="home">Today</button><button data-go="due">Scheduled</button><button data-go="history">History</button><button data-go="settings">Settings</button></nav>
+<div id="shade" class="hidden"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<script>
+const APP_VERSION='2026-12-28.1';
+const KEY='jh.state';
+let mem=null;
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||mem}catch(e){return mem}},
+ set(v){mem=v;try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}},
+ del(){mem=null;try{localStorage.removeItem(KEY)}catch(e){}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r5=x=>Math.max(.05,Math.round(x*20)/20), c2=x=>Math.round(x*100)/100;
+const usd=x=>(x<0?'-':'')+'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sgn=x=>(x>0?'+':'')+usd(x);
+
+/* dates: the app day rolls over at 4 am, so late nights belong to the day before */
+const DAY_START=4;
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>{const d=new Date();d.setHours(d.getHours()-DAY_START);return iso(d)};
+const add=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1,d+n,12))};
+const diff=(a,b)=>Math.round((Date.parse(a+'T12:00Z')-Date.parse(b+'T12:00Z'))/864e5);
+const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+
+/* neutral starter list. The personal list is loaded from a private setup code. */
+const STARTER={habits:[
+ {id:'steps',name:'Step goal',group:'Move',kind:'steps',base:2.5,target:7},
+ {id:'workout',name:'Workout',group:'Move',base:5,target:2},
+ {id:'read',name:'Read 10 pages',group:'Mind',base:1,target:7},
+ {id:'tidy',name:'Tidy up',group:'Home',kind:'sched',every:7,base:1.5}],
+ slips:[{id:'brush',name:'Not brushing teeth at night',ask:'Did you brush your teeth?',mode:'must',amt:5},{id:'late',name:'Up past midnight',ask:'Up past midnight?',mode:'late',amt:3.5}],
+ rules:{cap:10,blank:10,log:.5,stretch:.5,stepGoal:10000,stepMin:7500,stepPen:3.5},
+ goal:{name:'My goal',amount:375,parts:['1','2','3','4'],done:0}};
+let S=null, view=null, screen='home';
+function fresh(cfg){return Object.assign({v:1,start:today(),days:{},moves:[],buys:[]},JSON.parse(JSON.stringify(cfg)))}
+const save=()=>store.set(S);
+const D=d=>S.days[d]||(S.days[d]={done:{},slip:{},cap:S.rules.cap});
+const peek=d=>S.days[d]||{done:{},slip:{},cap:S.rules.cap};
+const did=(id,d)=>((S.days[d]||{}).done||{})[id];
+
+/* ---------- money rules ---------- */
+/* Rate = share of the target hit over the window, counting this one.
+   1.6 - 0.75*rate keeps perfect consistency the best-paid strategy. */
+function mult(h,d){
+ const W=h.target<=2?28:14, exp=h.target/7*W, prior=Math.max(0,(.8*exp-1)/(W-1));
+ let n=1;
+ for(let i=1;i<W;i++){const x=add(d,-i);n+=x<S.start?prior:(did(h.id,x)?1:0)}
+ return 1.6-.75*Math.min(1,n/exp);
+}
+function sched(h,d){
+ let last=null,later=false;
+ for(const k in S.days)if(did(h.id,k)){if(k<d&&(!last||k>last))last=k;if(k>d)later=true}
+ const due=last?add(last,h.every):S.start, over=diff(d,due);
+ return {due,over,last,later,open:over>=0&&!later,m:Math.min(1.6,1+.6*Math.max(0,over)/h.every)};
+}
+function price(h,d,short){
+ const b=short?h.short:h.base;
+ return r5(b*(h.kind==='sched'?sched(h,d).m:mult(h,d)));
+}
+const earned=x=>c2(Object.values(x.done).reduce((a,l)=>a+l.reduce((p,q)=>p+q,0),0)+(x.logged?x.logAmt:0));
+const lost=x=>c2(Math.min(x.cap,Object.values(x.slip).reduce((a,b)=>a+b,0)+(x.blank||0)));
+const net=x=>c2(earned(x)-lost(x));
+function ledger(){
+ let b=0;const out=[];
+ for(let d=S.start,t=today();d<=t;d=add(d,1)){
+  const x=peek(d);b=c2(Math.max(0,b+net(x)));
+  for(const q of S.buys)if(q.d===d)b=c2(Math.max(0,b-q.amt));
+  out.push({d,x,b});
+ }
+ return out;
+}
+const balance=()=>{const l=ledger();return l.length?l[l.length-1].b:0};
+const saved=()=>c2(S.moves.reduce((a,m)=>a+m.amt,0));
+/* a day stays open until 4 am after the next night, then counts as blank */
+function closeDays(){
+ let ch=false;
+ for(let d=add(S.start,1),t=today();diff(t,d)>=2;d=add(d,1)){
+  const x=D(d);if(!x.logged&&x.blank==null){x.blank=S.rules.blank;ch=true}}
+ if(ch)save();
+}
+function syncSteps(d){
+ const x=D(d),h=S.habits.find(q=>q.kind==='steps');
+ if(h&&!h.off&&x.steps>=S.rules.stepGoal){if(!x.done[h.id])x.done[h.id]=[price(h,d)]}else if(h)delete x.done[h.id];
+ if(x.logged&&!x.rest&&x.steps!=null&&x.steps<S.rules.stepMin)x.slip.steps=x.slip.steps||S.rules.stepPen;else delete x.slip.steps;
+}
+
+/* ---------- sheets ---------- */
+const Sheet={run:[],open(title,html,btns){this.run=btns.map(b=>b.run);
+ $('#sheet').innerHTML=`<h3>${esc(title)}</h3>${html}<div id="serr" class="err" role="alert"></div>`+btns.map((b,i)=>`<button class="btn ${b.style||''}" data-sheet="${i}">${esc(b.label)}</button>`).join('');
+ $('#shade').classList.remove('hidden');$('#sheet').scrollTop=0},
+ close(){$('#shade').classList.add('hidden')},err(t){$('#serr').textContent=t}};
+const cancel={label:'Cancel',style:'alt',run(){}};
+
+/* ---------- drawing ---------- */
+function coil(i){
+ const g=S.goal,p=i<g.done?1:i===g.done?Math.min(1,balance()/g.amount):0,top=14,bot=80,y=bot-(bot-top)*p;
+ let turns='';for(let k=0;k<6;k++){const a=top+4+k*11;turns+=`<path d="M12 ${a+6} L48 ${a}" stroke-width="6" stroke-linecap="round"/>`}
+ return `<div class="coil ${i===g.done?'now':''}"><svg viewBox="0 0 60 92" aria-hidden="true"><defs><clipPath id="k${i}"><rect x="0" y="${y}" width="60" height="${p?92-y:0}"/></clipPath></defs>
+ <path d="M30 2V90" stroke="var(--steel)" stroke-width="7" stroke-linecap="round"/><path d="M14 ${bot+3}H46M14 ${top-4}H46" stroke="var(--muted)" stroke-width="5" stroke-linecap="round"/>
+ <g stroke="var(--steel)">${turns}</g><g stroke="var(--accent)" clip-path="url(#k${i})">${turns}</g></svg>${esc(g.parts[i])}</div>`;
+}
+const tick='<span class="box" aria-hidden="true">✓</span>';
+function habitRow(h,d){
+ const x=peek(d),l=x.done[h.id];
+ if(h.kind==='steps')return `<button class="row ${l?'on':''}" data-act="steps">${tick}<span class="t">${esc(h.name)}<small>${x.steps!=null?x.steps.toLocaleString()+' steps':'Tap to enter your steps'}</small></span><span class="amt ${!l&&price(h,d)>h.base&&mult(h,d)>1.1?'up':''}">${usd(l?l[0]:price(h,d))}</span></button>`;
+ if(h.kind==='sched'){const s=sched(h,d);
+  if(!l&&!s.open)return `<div class="row off"><span class="box"></span><span class="t">${esc(h.name)}<small>${s.later?'Done since':'Due '+nice(s.due)}</small></span><span class="amt">${usd(h.base)}</span></div>`;
+  return `<button class="row ${l?'on':''}" data-act="hab" data-id="${esc(h.id)}">${tick}<span class="t">${esc(h.name)}<small>${l?'Done':s.over>0?s.over+(s.over===1?' day':' days')+' overdue':'Due today'}</small></span><span class="amt ${!l&&s.over>0?'up':''}">${usd(l?l[0]:price(h,d))}</span></button>`}
+ if(h.many){const n=l?l.length:0;
+  return `<div class="row ${l?'on':''}"><span class="t">${esc(h.name)}<small>${usd(l?l[0]:price(h,d))} each time</small></span><span class="step"><button data-act="less" data-id="${esc(h.id)}" aria-label="One fewer ${esc(h.name)}">−</button><span>${n}</span><button data-act="more" data-id="${esc(h.id)}" aria-label="One more ${esc(h.name)}">+</button></span></div>`}
+ const note=l&&x.v&&x.v[h.id]?'Short version':h.note;
+ return `<button class="row ${l?'on':''}" data-act="hab" data-id="${esc(h.id)}" aria-pressed="${!!l}">${tick}<span class="t">${esc(h.name)}${note?`<small>${esc(note)}</small>`:''}</span><span class="amt ${!l&&price(h,d)>h.base&&mult(h,d)>1.1?'up':''}">${usd(l?l[0]:price(h,d))}</span></button>`;
+}
+function home(){
+ const t=today(),y=add(t,-1);if(view!==y||y<S.start)view=t;
+ const b=balance(),g=S.goal,x=peek(view),act=S.habits.filter(h=>!h.off),[w,c]=usd(b).split('.');
+ const full=g.done>=g.parts.length,left=c2(g.amount-b),yx=peek(y);
+ let H=`<div class="top"><b>J Habits</b><span>${nice(t)}</span></div><div class="hero"><div class="bal">${w}<small>.${c}</small></div>
+ <div class="sub">${full?'Every part is bought.':left>0?usd(left)+' to go for '+esc(g.name)+' '+esc(g.parts[g.done]):'You have enough for '+esc(g.name)+' '+esc(g.parts[g.done])}</div><div class="coils">${g.parts.map((_,i)=>coil(i)).join('')}</div></div>`;
+ if(!full&&left<=0)H+=`<button class="btn" data-act="buy">Buy it</button>`;
+ if(y>S.start&&!yx.logged&&view===t)H+=`<div class="card note"><p><b>Yesterday isn't logged.</b> Log it before tonight ends or it costs ${usd(S.rules.blank)}.</p><button class="btn" data-act="goY">Log yesterday</button></div>`;
+ else if(y>=S.start&&yx.logged&&!yx.late&&view===t){const q=S.slips.find(s=>s.mode==='late'&&!s.off);if(q)H+=`<div class="card note"><p><b>Last night:</b> ${esc(q.ask||q.name)}</p><div class="yn"><button data-act="lateY">Yes, ${usd(-q.amt)}</button><button data-act="lateN">No</button></div></div>`}
+ const dif=c2(b-saved()),ms=t.slice(0,7);
+ if(ms>S.start.slice(0,7)&&Math.abs(dif)>=1&&S.moved!==ms)H+=`<div class="card note"><p><b>Monthly transfer.</b> ${dif>0?'Move '+usd(dif)+' into savings.':'Take '+usd(-dif)+' back out of savings.'}</p><div class="yn"><button data-act="move">I did it</button><button data-act="moveLater">Skip this month</button></div></div>`;
+ if(y>=S.start)H+=`<div class="seg"><button data-act="vY" class="${view===y?'sel':''}">Yesterday</button><button data-act="vT" class="${view===t?'sel':''}">Today</button></div>`;
+ H+=`<h2>${view===t?'Today':'Yesterday'} so far <span class="${net(x)<0?'neg':'pos'}">${sgn(net(x))}</span></h2>`;
+ const due=act.filter(h=>h.kind==='sched'&&(x.done[h.id]||sched(h,view).open));
+ if(due.length)H+=`<h2>Due now</h2><div class="card">${due.map(h=>habitRow(h,view)).join('')}</div>`;
+ for(const gr of [...new Set(act.filter(h=>h.kind!=='sched').map(h=>h.group))])
+  H+=`<h2>${esc(gr)}</h2><div class="card">${act.filter(h=>h.group===gr&&h.kind!=='sched').map(h=>habitRow(h,view)).join('')}</div>`;
+ H+=`<h2>Slips</h2><div class="card">`+S.slips.filter(s=>!s.off&&s.mode==='any').map(s=>`<button class="row bad ${x.slip[s.id]?'on':''}" data-act="slip" data-id="${esc(s.id)}">${tick}<span class="t">${esc(s.name)}</span><span class="amt">${usd(-(x.slip[s.id]||s.amt))}</span></button>`).join('')+
+ `<button class="row ${x.rest?'on':''}" data-act="rest">${tick}<span class="t">Rest day<small>Sick or injured. No step penalty.</small></span></button>`+
+ (x.rest?`<button class="row ${x.done._rest?'on':''}" data-act="restS">${tick}<span class="t">Easy stretching</span><span class="amt">${usd(x.done._rest?x.done._rest[0]:S.rules.stretch)}</span></button>`:'')+`</div>`;
+ H+=x.logged?`<button class="btn alt" data-act="log">Logged. Tap to change</button>`:`<button class="btn" data-act="log">Log ${view===t?'today':'yesterday'} (+${usd(S.rules.log)})</button>`;
+ H+=`<div class="foot">Version ${APP_VERSION}</div>`;
+ $('#home').innerHTML=H;
+}
+function dueScreen(){
+ const t=today(),l=S.habits.filter(h=>h.kind==='sched'&&!h.off).sort((a,b)=>sched(b,t).over-sched(a,t).over);
+ $('#due').innerHTML=`<h1>Scheduled</h1><div class="card">${l.map(h=>habitRow(h,t)).join('')||'<div class="note">Nothing scheduled.</div>'}</div><div class="foot">These pay once they're due. The price climbs while they're overdue, up to 1.6 times the starting price.</div>`;
+}
+const label=id=>id==='_rest'?'Easy stretching':((S.habits.find(h=>h.id===id)||S.slips.find(s=>s.id===id)||{}).name||(id==='steps'?'Low steps':id));
+function history(){
+ const L=ledger(),b=L.length?L[L.length-1].b:0,wk=c2(L.slice(-7).reduce((a,q)=>a+net(q.x),0)),dif=c2(b-saved());
+ let H=`<h1>History</h1><div class="card note"><div class="line"><span>Balance</span><b>${usd(b)}</b></div><div class="line"><span>Last 7 days</span><b class="${wk<0?'neg':'pos'}">${sgn(wk)}</b></div><div class="line"><span>Already in savings</span><b>${usd(saved())}</b></div>${Math.abs(dif)>=.01?`<button class="btn alt" data-act="move">${dif>0?'I moved '+usd(dif)+' in':'I took '+usd(-dif)+' out'}</button>`:''}</div><h2>By day</h2><div class="card">`;
+ for(const {d,x,b} of L.slice(-90).reverse()){
+  let s='';
+  for(const k in x.done)s+=`<div class="line"><span>${esc(label(k))}${x.done[k].length>1?' × '+x.done[k].length:''}</span><span class="pos">${sgn(c2(x.done[k].reduce((p,q)=>p+q,0)))}</span></div>`;
+  if(x.logged)s+=`<div class="line"><span>Logged the day</span><span class="pos">${sgn(x.logAmt)}</span></div>`;
+  let raw=x.blank||0;
+  if(x.blank)s+=`<div class="line"><span>Left blank</span><span class="neg">${usd(-x.blank)}</span></div>`;
+  for(const k in x.slip){raw+=x.slip[k];s+=`<div class="line"><span>${esc(k==='steps'?'Under '+S.rules.stepMin.toLocaleString()+' steps':label(k))}</span><span class="neg">${usd(-x.slip[k])}</span></div>`}
+  if(raw>x.cap)s+=`<div class="line"><span>Daily limit on losses</span><span>${sgn(c2(raw-x.cap))}</span></div>`;
+  for(const q of S.buys)if(q.d===d)s+=`<div class="line"><span>Bought ${esc(q.name)}</span><span>${usd(-q.amt)}</span></div>`;
+  for(const q of S.moves)if(q.d===d&&!q.buy)s+=`<div class="line"><span>${q.amt>0?'Moved to savings':'Taken from savings'}</span><span>${usd(Math.abs(q.amt))}</span></div>`;
+  H+=`<details><summary><span class="t">${nice(d)}<small>${usd(b)} balance</small></span><span class="amt ${net(x)<0?'neg':'pos'}">${sgn(net(x))}</span></summary><div>${s||'Nothing yet.'}</div></details>`;
+ }
+ $('#history').innerHTML=H+'</div>';
+}
+function settings(){
+ const g=S.goal,r=S.rules,row=(a,id,n,s,v,o)=>`<button class="row ${o?'off':''}" data-act="${a}" data-id="${esc(id)}"><span class="t">${esc(n)}<small>${esc(s)}</small></span><span class="amt">${v}</span></button>`;
+ $('#settings').innerHTML=`<h1>Settings</h1><div class="card">${row('eGoal','',g.name,g.parts.length+' parts',usd(g.amount)+' each')}</div>
+ <h2>What pays</h2><div class="card">${S.habits.map(h=>row('eHab',h.id,h.name,h.off?'Off':h.kind==='sched'?'Every '+h.every+' days':h.target+' a week',usd(h.base),h.off)).join('')}</div><button class="btn alt" data-act="addHab">Add a habit</button>
+ <h2>What costs</h2><div class="card">${S.slips.map(s=>row('eSlip',s.id,s.name,s.off?'Off':'Per day',usd(-s.amt),s.off)).join('')}${row('eRule','stepPen','Under '+r.stepMin.toLocaleString()+' steps','Per day',usd(-r.stepPen))}${row('eRule','blank','Leaving a day blank','Per day',usd(-r.blank))}${row('eRule','cap','Most you can lose in a day','Daily limit',usd(-r.cap))}</div><button class="btn alt" data-act="addSlip">Add a penalty</button>
+ <h2>Earning too fast or too slow?</h2><button class="btn alt" data-act="scale">Scale every price</button>
+ <h2>Your data</h2><div class="card note"><p>Everything is stored only on this phone. Export a backup now and then.</p><button class="btn alt" data-act="export">Export my data</button><button class="btn alt" data-act="import">Load a setup code or backup</button><button class="btn danger" data-act="wipe">Delete everything</button></div><div class="foot">Version ${APP_VERSION}</div>`;
+}
+function draw(){({home,due:dueScreen,history,settings})[screen]();document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('sel',b.dataset.go===screen))}
+function go(n){screen=n;document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('hidden',s.id!==n));draw();scrollTo(0,0)}
+
+/* ---------- logging ---------- */
+function logSheet(d){
+ const x=peek(d),ans={},isY=d!==today(),qs=S.slips.filter(s=>!s.off&&(s.mode!=='late'||isY));
+ qs.forEach(s=>{if(x.logged||s.mode==='any')ans[s.id]=!!x.slip[s.id];if(s.mode==='late'&&!x.late)delete ans[s.id]});
+ const hasSteps=S.habits.some(h=>h.kind==='steps'&&!h.off);
+ Sheet.open(isY?'Log yesterday':'Log today',(hasSteps?`<label for="st">Steps</label><input id="st" inputmode="numeric" pattern="[0-9]*" placeholder="10000" value="${x.steps!=null?x.steps:''}">`:'')+
+  qs.map(s=>`<label>${esc(s.ask||s.name)}</label><div class="yn" data-q="${esc(s.id)}"><button data-a="1">Yes</button><button data-a="0">No</button></div>`).join(''),
+  [{label:x.logged?'Save changes':'Log it',run(){
+    let st=null;if(hasSteps){st=num($('#st').value);if(st==null){Sheet.err('Enter your steps first.');return true}}
+    const miss=qs.find(s=>ans[s.id]==null);if(miss){Sheet.err('Answer every question first.');return true}
+    const z=D(d);z.steps=st;if(!z.logged){z.logged=true;z.logAmt=S.rules.log}
+    delete z.blank;qs.forEach(s=>{if(ans[s.id])z.slip[s.id]=z.slip[s.id]||s.amt;else delete z.slip[s.id]});if(isY)z.late=true;
+    syncSteps(d);save();view=today();draw();scrollTo(0,0)}},cancel]);
+ const paint=()=>document.querySelectorAll('[data-q]').forEach(w=>{const s=qs.find(q=>q.id===w.dataset.q),flip=s.mode==='must',v=ans[s.id];w.children[0].className=v==null?'':flip?(!v?'y':''):(v?'n':'');w.children[1].className=v==null?'':flip?(v?'n':''):(!v?'y':'')});
+ document.querySelectorAll('[data-q] button').forEach(b=>b.onclick=()=>{const w=b.parentNode.dataset.q,s=qs.find(q=>q.id===w),yes=b.dataset.a==='1';ans[w]=s.mode==='must'?!yes:yes;Sheet.err('');paint()});
+ paint();
+}
+const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(n)&&n>=0?n:null};
+/* small edit form: fields = [key,label,value,isText] */
+function form(title,fields,done,extra){
+ Sheet.open(title,fields.map(f=>`<label for="f_${f[0]}">${esc(f[1])}</label><input id="f_${f[0]}" ${f[3]?'':'inputmode="decimal"'} value="${esc(f[2]==null?'':f[2])}">`).join(''),
+ [{label:'Save',run(){const o={};for(const f of fields){const v=$('#f_'+f[0]).value.trim();o[f[0]]=f[3]?v:num(v);if(f[3]?!v:o[f[0]]==null||(f[4]&&o[f[0]]<f[4])){Sheet.err('Check "'+f[1]+'".');return true}}done(o);save();draw()}},...(extra||[]),cancel]);
+}
+function applySetup(txt){
+ let o;try{o=JSON.parse(txt.trim())}catch(e){return 'That code is not complete. Copy all of it and try again.'}
+ if(!o||!Array.isArray(o.habits)||!Array.isArray(o.slips)||!o.rules||!o.goal||!Array.isArray(o.goal.parts))return 'That is not a J Habits code.';
+ if(o.days){S=o}else if(S&&Object.keys(S.days).length){['habits','slips','rules','goal'].forEach(k=>S[k]=o[k])}else S=fresh(o);
+ save();closeDays();go('home');return '';
+}
+function importSheet(first){
+ Sheet.open(first?'Welcome to J Habits':'Load a code or backup',`<p>${first?'Paste your setup code to load your habits and prices.':'A backup replaces everything here. A setup code replaces only your habits and prices.'}</p><textarea id="code" rows="4" placeholder="Paste here" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><label for="file">Or choose the file</label><input id="file" type="file" accept=".json,.txt,application/json,text/plain">`,
+ [{label:'Load it',run(){const e=applySetup($('#code').value);if(e){Sheet.err(e);return true}}},first?{label:'Start with a simple list',style:'alt',run(){S=fresh(STARTER);save();go('home')}}:cancel]);
+ $('#file').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(t=>$('#code').value=t)};
+}
+async function exportData(){
+ const txt=JSON.stringify(S),f=new File([txt],'j-habits-backup-'+today()+'.json',{type:'application/json'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}
+ Sheet.open('Your backup','<p>Copy this text and keep it somewhere safe.</p><textarea rows="6" readonly id="bk"></textarea>',[{label:'Copy',run(){$('#bk').select();try{navigator.clipboard.writeText(txt)}catch(e){document.execCommand('copy')}}},{label:'Close',style:'alt',run(){}}]);$('#bk').value=txt;
+}
+
+/* ---------- taps ---------- */
+const A={
+ hab(id){const h=S.habits.find(q=>q.id===id),d=screen==='due'?today():view,x=D(d);
+  if(x.done[id]){delete x.done[id];if(x.v)delete x.v[id];return}
+  if(h.short){const f=price(h,d),s=price(h,d,true),set=v=>()=>{x.done[id]=[v?s:f];if(v)(x.v=x.v||{})[id]=1;save();draw()};
+   Sheet.open(h.name,'<p>Which version did you do?</p>',[{label:'Full, '+usd(f),run:set(0)},{label:'Short, '+usd(s),style:'alt',run:set(1)},cancel]);return}
+  x.done[id]=[price(h,d)]},
+ more(id){const h=S.habits.find(q=>q.id===id),x=D(view),l=x.done[id];if(l)l.push(l[0]);else x.done[id]=[price(h,view)]},
+ less(id){const x=D(view),l=x.done[id];if(l){l.pop();if(!l.length)delete x.done[id]}},
+ steps(){const d=view;form('Steps',[['n','How many so far?',peek(d).steps]],o=>{D(d).steps=Math.round(o.n);syncSteps(d)})},
+ slip(id){const x=D(view),s=S.slips.find(q=>q.id===id);if(x.slip[id])delete x.slip[id];else x.slip[id]=s.amt},
+ rest(){const x=D(view);x.rest=!x.rest;if(!x.rest)delete x.done._rest;syncSteps(view)},
+ restS(){const x=D(view);if(x.done._rest)delete x.done._rest;else x.done._rest=[S.rules.stretch]},
+ log(){logSheet(view)},goY(){view=add(today(),-1);logSheet(view)},
+ vY(){view=add(today(),-1)},vT(){view=today()},
+ lateY(){const x=D(add(today(),-1));S.slips.filter(s=>s.mode==='late'&&!s.off).slice(0,1).forEach(s=>x.slip[s.id]=s.amt);x.late=true},
+ lateN(){D(add(today(),-1)).late=true},
+ move(){const dif=c2(balance()-saved());if(Math.abs(dif)<.01)return;S.moves.push({d:today(),amt:dif});S.moved=today().slice(0,7)},
+ moveLater(){S.moved=today().slice(0,7)},
+ buy(){const g=S.goal,n=g.name+' '+g.parts[g.done];Sheet.open('Buy '+n+'?',`<p>This takes ${usd(g.amount)} off your balance and starts the next part.</p>`,[{label:'Yes, I bought it',run(){
+   if(balance()<g.amount)return;S.buys.push({d:today(),amt:g.amount,name:n});const s=Math.min(g.amount,Math.max(0,saved()));if(s)S.moves.push({d:today(),amt:-s,buy:1});g.done++;save();draw();scrollTo(0,0)}},cancel])},
+ eGoal(){const g=S.goal;form('Goal',[['name','Name',g.name,1],['amount','Cost per part',g.amount,0,1]],o=>Object.assign(g,o))},
+ eHab(id){const h=S.habits.find(q=>q.id===id),f=[['name','Name',h.name,1],['base','Starting price',h.base,0,.01]];if(h.short)f.push(['short','Short version price',h.short,0,.01]);
+  f.push(h.kind==='sched'?['every','Every how many days',h.every,0,1]:['target','Times a week you aim for',h.target,0,1]);
+  form(h.name,f,o=>{if(o.target)o.target=Math.min(7,Math.round(o.target));if(o.every)o.every=Math.round(o.every);Object.assign(h,o)},[{label:h.off?'Turn on':'Turn off',style:'alt',run(){h.off=!h.off;save();draw()}}])},
+ eSlip(id){const s=S.slips.find(q=>q.id===id);form(s.name,[['name','Name',s.name,1],['amt','Penalty',s.amt]],o=>Object.assign(s,o),[{label:s.off?'Turn on':'Turn off',style:'alt',run(){s.off=!s.off;save();draw()}}])},
+ eRule(id){form({stepPen:'Low steps penalty',blank:'Blank day penalty',cap:'Daily limit on losses'}[id],[['v','Amount',S.rules[id]]],o=>S.rules[id]=o.v)},
+ addHab(){form('Add a habit',[['name','Name','',1],['base','Starting price','',0,.01],['target','Times a week you aim for',7,0,1]],o=>S.habits.push({id:'h'+Date.now(),name:o.name,base:o.base,target:Math.min(7,Math.round(o.target)),group:'More'}))},
+ addSlip(){form('Add a penalty',[['name','Name','',1],['amt','Penalty','']],o=>S.slips.push({id:'s'+Date.now(),name:o.name,amt:o.amt,mode:'any'}))},
+ scale(){const run=k=>()=>{S.habits.forEach(h=>{h.base=r5(h.base*k);if(h.short)h.short=r5(h.short*k)});S.slips.forEach(s=>s.amt=r5(s.amt*k));['cap','blank','log','stretch','stepPen'].forEach(q=>S.rules[q]=r5(S.rules[q]*k));save();draw()};
+  Sheet.open('Scale every price','<p>This changes rewards, penalties and the daily limit from now on. Your balance and past days stay the same.</p>',[{label:'Cut by half',style:'alt',run:run(.5)},{label:'Cut by a quarter',style:'alt',run:run(.75)},{label:'Raise by a quarter',style:'alt',run:run(1.25)},{label:'Double',style:'alt',run:run(2)},cancel])},
+ export(){exportData()},import(){importSheet()},
+ wipe(){Sheet.open('Delete everything?','<p>Your balance, history and settings will be gone for good. Export a backup first if you might want them.</p>',[{label:'Delete everything',style:'danger',run(){store.del();S=null;setTimeout(boot)}},cancel])}
+};
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-sheet]');if(s){const f=Sheet.run[+s.dataset.sheet];const keep=(Sheet.close(),f&&f());if(keep===true)$('#shade').classList.remove('hidden');return}
+ const n=e.target.closest('[data-go]');if(n){if(S)go(n.dataset.go);return}
+ const a=e.target.closest('[data-act]');if(!a||!S)return;
+ closeDays();A[a.dataset.act](a.dataset.id);save();if(S)draw();
+});
+async function checkForUpdate(){
+ if(!/github\.io$/.test(location.hostname))return;
+ try{const t=await(await fetch(location.origin+location.pathname,{cache:'reload'})).text(),m=t.match(/APP_VERSION='([^']+)'/);
+ if(m&&m[1]!==APP_VERSION&&$('#shade').classList.contains('hidden'))Sheet.open('Update ready','<p>A newer version of J Habits is available. Your data stays put.</p>',[{label:'Update now',run(){location.reload()}},{label:'Later',style:'alt',run(){}}])}catch(e){}
+}
+function boot(){S=store.get();if(!S&&window.JH_SETUP)S=fresh(window.JH_SETUP);
+ if(S){save();closeDays();go('home')}else{document.querySelectorAll('.screen').forEach(s=>s.innerHTML='');importSheet(true)}}
+let shown=today();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&$('#shade').classList.contains('hidden')){if(shown!==today()){shown=today();view=null}closeDays();draw();checkForUpdate()}});
+boot();checkForUpdate();
+</script>
+</body>
+</html>
