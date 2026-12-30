@@ -46,6 +46,8 @@ h2{font-size:15px;margin:22px 4px 8px;font-weight:650}
 .amt.up::after{content:"";display:inline-block;margin-left:5px;border:4px solid transparent;border-bottom:7px solid var(--accent);transform:translateY(-3px)}
 .on .amt,.pos{color:var(--good)}.bad .amt,.neg{color:var(--err)}
 .off{opacity:.55}
+.wrap{display:flex;align-items:stretch;border-top:1px solid var(--line)}.wrap:first-child{border-top:0}.wrap .row{border:0;flex:1;min-width:0;width:auto;padding-right:4px}
+.skip{flex:none;min-width:54px;min-height:48px;text-align:center;color:var(--muted);font-size:14px;font-weight:600}
 .btn{display:block;width:100%;min-height:52px;padding:12px 16px;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-align:center;margin-top:10px}
 .btn.alt{background:var(--line);color:var(--ink)}.btn.danger{background:var(--err);color:var(--card)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -85,7 +87,7 @@ details>div{padding:0 0 12px}
 <nav id="nav"><button data-go="home">Today</button><button data-go="due">Scheduled</button><button data-go="history">History</button><button data-go="settings">Settings</button></nav>
 <div id="shade" class="hidden"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
-const APP_VERSION='2026-12-28.1';
+const APP_VERSION='2026-12-29.1';
 const KEY='jh.state';
 let mem=null;
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||mem}catch(e){return mem}},
@@ -196,7 +198,7 @@ function habitRow(h,d){
 }
 function home(){
  const t=today(),y=add(t,-1);if(view!==y||y<S.start)view=t;
- const b=balance(),g=S.goal,x=peek(view),act=S.habits.filter(h=>!h.off),[w,c]=usd(b).split('.');
+ const b=balance(),g=S.goal,x=peek(view),all=S.habits.filter(h=>!h.off),sk=all.filter(h=>(x.skip||{})[h.id]&&!x.done[h.id]),act=all.filter(h=>!sk.includes(h)),[w,c]=usd(b).split('.');
  const full=g.done>=g.parts.length,left=c2(g.amount-b),yx=peek(y);
  let H=`<div class="top"><b>J Habits</b><span>${nice(t)}</span></div><div class="hero"><div class="bal">${w}<small>.${c}</small></div>
  <div class="sub">${full?'Every part is bought.':left>0?usd(left)+' to go for '+esc(g.name)+' '+esc(g.parts[g.done]):'You have enough for '+esc(g.name)+' '+esc(g.parts[g.done])}</div><div class="coils">${g.parts.map((_,i)=>coil(i)).join('')}</div></div>`;
@@ -208,11 +210,14 @@ function home(){
  if(y>=S.start)H+=`<div class="seg"><button data-act="vY" class="${view===y?'sel':''}">Yesterday</button><button data-act="vT" class="${view===t?'sel':''}">Today</button></div>`;
  H+=`<h2>${view===t?'Today':'Yesterday'} so far <span class="${net(x)<0?'neg':'pos'}">${sgn(net(x))}</span></h2>`;
  const due=act.filter(h=>h.kind==='sched'&&(x.done[h.id]||sched(h,view).open));
- if(due.length)H+=`<h2>Due now</h2><div class="card">${due.map(h=>habitRow(h,view)).join('')}</div>`;
+ if(due.length)H+=`<h2>Due now</h2><div class="card">${due.map(h=>skipRow(h,view)).join('')}</div>`;
  for(const gr of [...new Set(act.filter(h=>h.kind!=='sched').map(h=>h.group))])
-  H+=`<h2>${esc(gr)}</h2><div class="card">${act.filter(h=>h.group===gr&&h.kind!=='sched').map(h=>habitRow(h,view)).join('')}</div>`;
- H+=`<h2>Slips</h2><div class="card">`+S.slips.filter(s=>!s.off&&s.mode==='any').map(s=>`<button class="row bad ${x.slip[s.id]?'on':''}" data-act="slip" data-id="${esc(s.id)}">${tick}<span class="t">${esc(s.name)}</span><span class="amt">${usd(-(x.slip[s.id]||s.amt))}</span></button>`).join('')+
- `<button class="row ${x.rest?'on':''}" data-act="rest">${tick}<span class="t">Rest day<small>Sick or injured. No step penalty.</small></span></button>`+
+  H+=`<h2>${esc(gr)}</h2><div class="card">${act.filter(h=>h.group===gr&&h.kind!=='sched').map(h=>skipRow(h,view)).join('')}</div>`;
+ if(sk.length)H+=`<h2>Skipped ${view===t?'today':'yesterday'}</h2><div class="card">${sk.map(h=>`<div class="wrap"><div class="row off"><span class="t">${esc(h.name)}</span></div><button class="skip" data-act="unskip" data-id="${esc(h.id)}" aria-label="Bring back ${esc(h.name)}">Undo</button></div>`).join('')}</div>`;
+ const hs=all.some(h=>h.kind==='steps');
+ H+=`<h2>Slips</h2><div class="card">`+S.slips.filter(s=>!s.off).map(s=>slipRow(s,x,view)).join('')+
+ (hs?`<button class="row bad ${x.slip.steps?'on':''}" data-act="steps">${tick}<span class="t">Under ${S.rules.stepMin.toLocaleString()} steps<small>${x.rest?'Off for your rest day':x.logged?(x.slip.steps?'From your logged steps':'You cleared it'):'Checked when you log the day'}</small></span><span class="amt">${usd(-(x.slip.steps||S.rules.stepPen))}</span></button>`:'')+`</div>`;
+ H+=`<h2>Sick or injured?</h2><div class="card"><button class="row ${x.rest?'on':''}" data-act="rest">${tick}<span class="t">Rest day<small>Turns off the step penalty</small></span></button>`+
  (x.rest?`<button class="row ${x.done._rest?'on':''}" data-act="restS">${tick}<span class="t">Easy stretching</span><span class="amt">${usd(x.done._rest?x.done._rest[0]:S.rules.stretch)}</span></button>`:'')+`</div>`;
  H+=x.logged?`<button class="btn alt" data-act="log">Logged. Tap to change</button>`:`<button class="btn" data-act="log">Log ${view===t?'today':'yesterday'} (+${usd(S.rules.log)})</button>`;
  H+=`<div class="foot">Version ${APP_VERSION}</div>`;
@@ -221,6 +226,13 @@ function home(){
 function dueScreen(){
  const t=today(),l=S.habits.filter(h=>h.kind==='sched'&&!h.off).sort((a,b)=>sched(b,t).over-sched(a,t).over);
  $('#due').innerHTML=`<h1>Scheduled</h1><div class="card">${l.map(h=>habitRow(h,t)).join('')||'<div class="note">Nothing scheduled.</div>'}</div><div class="foot">These pay once they're due. The price climbs while they're overdue, up to 1.6 times the starting price.</div>`;
+}
+const canSkip=(h,x)=>h.kind!=='steps'&&!x.done[h.id];
+const skipRow=(h,d)=>{const r=habitRow(h,d);return canSkip(h,peek(d))?`<div class="wrap">${r}<button class="skip" data-act="skip" data-id="${esc(h.id)}" aria-label="Skip ${esc(h.name)}">Skip</button></div>`:r};
+function slipRow(s,x,d){
+ const on=x.slip[s.id],must=s.mode==='must',late=s.mode==='late';
+ const why=must?(x.logged?(on?'You logged that you missed it':'You logged that you brushed'):'Asked when you log the day'):late?(on||x.late||d!==today()?'':'Asked tomorrow morning, or tap now'):'';
+ return `<button class="row bad ${on?'on':''}" data-act="${must?'log':'slip'}" data-id="${esc(s.id)}">${tick}<span class="t">${esc(s.name)}${why?`<small>${why}</small>`:''}</span><span class="amt">${usd(-(on||s.amt))}</span></button>`;
 }
 const label=id=>id==='_rest'?'Easy stretching':((S.habits.find(h=>h.id===id)||S.slips.find(s=>s.id===id)||{}).name||(id==='steps'?'Low steps':id));
 function history(){
@@ -301,7 +313,8 @@ const A={
  more(id){const h=S.habits.find(q=>q.id===id),x=D(view),l=x.done[id];if(l)l.push(l[0]);else x.done[id]=[price(h,view)]},
  less(id){const x=D(view),l=x.done[id];if(l){l.pop();if(!l.length)delete x.done[id]}},
  steps(){const d=view;form('Steps',[['n','How many so far?',peek(d).steps]],o=>{D(d).steps=Math.round(o.n);syncSteps(d)})},
- slip(id){const x=D(view),s=S.slips.find(q=>q.id===id);if(x.slip[id])delete x.slip[id];else x.slip[id]=s.amt},
+ slip(id){const x=D(view),s=S.slips.find(q=>q.id===id);if(x.slip[id]){delete x.slip[id];if(s.mode==='late'&&view===today())delete x.late}else{x.slip[id]=s.amt;if(s.mode==='late')x.late=true}},
+ skip(id){const x=D(view);(x.skip=x.skip||{})[id]=1},unskip(id){delete (D(view).skip||{})[id]},
  rest(){const x=D(view);x.rest=!x.rest;if(!x.rest)delete x.done._rest;syncSteps(view)},
  restS(){const x=D(view);if(x.done._rest)delete x.done._rest;else x.done._rest=[S.rules.stretch]},
  log(){logSheet(view)},goY(){view=add(today(),-1);logSheet(view)},
