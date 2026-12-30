@@ -87,7 +87,7 @@ details>div{padding:0 0 12px}
 <nav id="nav"><button data-go="home">Today</button><button data-go="due">Scheduled</button><button data-go="history">History</button><button data-go="settings">Settings</button></nav>
 <div id="shade" class="hidden"><div id="sheet" role="dialog" aria-modal="true"></div></div>
 <script>
-const APP_VERSION='2026-12-29.1';
+const APP_VERSION='2026-12-29.2';
 const KEY='jh.state';
 let mem=null;
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))||mem}catch(e){return mem}},
@@ -213,10 +213,11 @@ function home(){
  if(due.length)H+=`<h2>Due now</h2><div class="card">${due.map(h=>skipRow(h,view)).join('')}</div>`;
  for(const gr of [...new Set(act.filter(h=>h.kind!=='sched').map(h=>h.group))])
   H+=`<h2>${esc(gr)}</h2><div class="card">${act.filter(h=>h.group===gr&&h.kind!=='sched').map(h=>skipRow(h,view)).join('')}</div>`;
- if(sk.length)H+=`<h2>Skipped ${view===t?'today':'yesterday'}</h2><div class="card">${sk.map(h=>`<div class="wrap"><div class="row off"><span class="t">${esc(h.name)}</span></div><button class="skip" data-act="unskip" data-id="${esc(h.id)}" aria-label="Bring back ${esc(h.name)}">Undo</button></div>`).join('')}</div>`;
- const hs=all.some(h=>h.kind==='steps');
- H+=`<h2>Slips</h2><div class="card">`+S.slips.filter(s=>!s.off).map(s=>slipRow(s,x,view)).join('')+
- (hs?`<button class="row bad ${x.slip.steps?'on':''}" data-act="steps">${tick}<span class="t">Under ${S.rules.stepMin.toLocaleString()} steps<small>${x.rest?'Off for your rest day':x.logged?(x.slip.steps?'From your logged steps':'You cleared it'):'Checked when you log the day'}</small></span><span class="amt">${usd(-(x.slip.steps||S.rules.stepPen))}</span></button>`:'')+`</div>`;
+ const low={id:'steps',name:'Under '+S.rules.stepMin.toLocaleString()+' steps'},hs=all.some(h=>h.kind==='steps');
+ const slips=[...S.slips.filter(s=>!s.off),...(hs?[low]:[])],gone=slips.filter(s=>slipSkipped(s.id,x)),open=slips.filter(s=>!gone.includes(s));
+ const skipped=[...sk.map(h=>[h.id,h.name]),...gone.map(s=>['slip:'+s.id,s.name])];
+ if(open.length)H+=`<h2>Slips</h2><div class="card">`+open.map(s=>slipWrap(s===low?`<button class="row bad ${x.slip.steps?'on':''}" data-act="steps">${tick}<span class="t">${low.name}<small>${x.rest?'Off for your rest day':x.logged?(x.slip.steps?'From your logged steps':'You cleared it'):'Checked when you log the day'}</small></span><span class="amt">${usd(-(x.slip.steps||S.rules.stepPen))}</span></button>`:slipRow(s,x,view),s.id,s.name,x)).join('')+`</div>`;
+ if(skipped.length)H+=`<h2>Skipped ${view===t?'today':'yesterday'}</h2><div class="card">${skipped.map(([id,n])=>`<div class="wrap"><div class="row off"><span class="t">${esc(n)}</span></div><button class="skip" data-act="unskip" data-id="${esc(id)}" aria-label="Bring back ${esc(n)}">Undo</button></div>`).join('')}</div>`;
  H+=`<h2>Sick or injured?</h2><div class="card"><button class="row ${x.rest?'on':''}" data-act="rest">${tick}<span class="t">Rest day<small>Turns off the step penalty</small></span></button>`+
  (x.rest?`<button class="row ${x.done._rest?'on':''}" data-act="restS">${tick}<span class="t">Easy stretching</span><span class="amt">${usd(x.done._rest?x.done._rest[0]:S.rules.stretch)}</span></button>`:'')+`</div>`;
  H+=x.logged?`<button class="btn alt" data-act="log">Logged. Tap to change</button>`:`<button class="btn" data-act="log">Log ${view===t?'today':'yesterday'} (+${usd(S.rules.log)})</button>`;
@@ -234,6 +235,8 @@ function slipRow(s,x,d){
  const why=must?(x.logged?(on?'You logged that you missed it':'You logged that you brushed'):'Asked when you log the day'):late?(on||x.late||d!==today()?'':'Asked tomorrow morning, or tap now'):'';
  return `<button class="row bad ${on?'on':''}" data-act="${must?'log':'slip'}" data-id="${esc(s.id)}">${tick}<span class="t">${esc(s.name)}${why?`<small>${why}</small>`:''}</span><span class="amt">${usd(-(on||s.amt))}</span></button>`;
 }
+const slipSkipped=(id,x)=>!!(x.skip||{})['slip:'+id]&&!x.slip[id];
+const slipWrap=(row,id,name,x)=>x.slip[id]?row:`<div class="wrap">${row}<button class="skip" data-act="skip" data-id="slip:${esc(id)}" aria-label="Skip ${esc(name)}">Skip</button></div>`;
 const label=id=>id==='_rest'?'Easy stretching':((S.habits.find(h=>h.id===id)||S.slips.find(s=>s.id===id)||{}).name||(id==='steps'?'Low steps':id));
 function history(){
  const L=ledger(),b=L.length?L[L.length-1].b:0,wk=c2(L.slice(-7).reduce((a,q)=>a+net(q.x),0)),dif=c2(b-saved());
@@ -265,7 +268,7 @@ function go(n){screen=n;document.querySelectorAll('.screen').forEach(s=>s.classL
 
 /* ---------- logging ---------- */
 function logSheet(d){
- const x=peek(d),ans={},isY=d!==today(),qs=S.slips.filter(s=>!s.off&&(s.mode!=='late'||isY));
+ const x=peek(d),ans={},isY=d!==today(),qs=S.slips.filter(s=>!s.off&&(s.mode!=='late'||isY)&&!(s.mode==='any'&&slipSkipped(s.id,x)));
  qs.forEach(s=>{if(x.logged||s.mode==='any')ans[s.id]=!!x.slip[s.id];if(s.mode==='late'&&!x.late)delete ans[s.id]});
  const hasSteps=S.habits.some(h=>h.kind==='steps'&&!h.off);
  Sheet.open(isY?'Log yesterday':'Log today',(hasSteps?`<label for="st">Steps</label><input id="st" inputmode="numeric" pattern="[0-9]*" placeholder="10000" value="${x.steps!=null?x.steps:''}">`:'')+
